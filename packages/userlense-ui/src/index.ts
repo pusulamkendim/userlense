@@ -26,6 +26,12 @@ export type { LoginPageProps } from "./components/auth/LoginPage";
 export { RegisterPage } from "./components/auth/RegisterPage";
 export type { RegisterPageProps } from "./components/auth/RegisterPage";
 export { PasswordStrength, getPasswordStrength } from "./components/auth/PasswordStrength";
+export { VerifyEmailPage } from "./components/auth/VerifyEmailPage";
+export type { VerifyEmailPageProps } from "./components/auth/VerifyEmailPage";
+export { ForgotPasswordPage } from "./components/auth/ForgotPasswordPage";
+export type { ForgotPasswordPageProps } from "./components/auth/ForgotPasswordPage";
+export { ResetPasswordPage } from "./components/auth/ResetPasswordPage";
+export type { ResetPasswordPageProps } from "./components/auth/ResetPasswordPage";
 
 // Dashboard
 export { DashboardLayout } from "./components/dashboard/DashboardLayout";

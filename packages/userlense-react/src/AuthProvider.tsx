@@ -75,6 +75,7 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
   }, [client]);
 
   const login = useCallback(async (email: string, password: string): Promise<void> => {
+    setState((prev) => ({ ...prev, error: null }));
     try {
       await client.login(email, password);
     } catch (err) {
@@ -86,14 +87,16 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
   }, [client]);
 
   const register = useCallback(async (email: string, password: string): Promise<void> => {
+    setState((prev) => ({ ...prev, error: null }));
     try {
       await client.register(email, password);
-      // client.register() emits "login" event → handleLogin updates user state
+      // register() emits "registration_pending_verification" — no session issued
     } catch (err) {
       setState((prev) => ({
         ...prev,
         error: err instanceof AuthError ? err : new AuthError(String(err), "UNKNOWN"),
       }));
+      throw err;
     }
   }, [client]);
 
@@ -110,6 +113,58 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
     } catch {}
   }, [client]);
 
+  const verifyEmail = useCallback(async (token: string): Promise<void> => {
+    setState((prev) => ({ ...prev, error: null }));
+    try {
+      await client.verifyEmail(token);
+    } catch (err) {
+      setState((prev) => ({
+        ...prev,
+        error: err instanceof AuthError ? err : new AuthError(String(err), "UNKNOWN"),
+      }));
+      throw err;
+    }
+  }, [client]);
+
+  const resendVerification = useCallback(async (email: string): Promise<void> => {
+    setState((prev) => ({ ...prev, error: null }));
+    try {
+      await client.resendVerification(email);
+    } catch (err) {
+      setState((prev) => ({
+        ...prev,
+        error: err instanceof AuthError ? err : new AuthError(String(err), "UNKNOWN"),
+      }));
+      throw err;
+    }
+  }, [client]);
+
+  const requestPasswordReset = useCallback(async (email: string): Promise<void> => {
+    setState((prev) => ({ ...prev, error: null }));
+    try {
+      await client.requestPasswordReset(email);
+    } catch (err) {
+      setState((prev) => ({
+        ...prev,
+        error: err instanceof AuthError ? err : new AuthError(String(err), "UNKNOWN"),
+      }));
+      throw err;
+    }
+  }, [client]);
+
+  const resetPassword = useCallback(async (token: string, newPassword: string): Promise<void> => {
+    setState((prev) => ({ ...prev, error: null }));
+    try {
+      await client.resetPassword(token, newPassword);
+    } catch (err) {
+      setState((prev) => ({
+        ...prev,
+        error: err instanceof AuthError ? err : new AuthError(String(err), "UNKNOWN"),
+      }));
+      throw err;
+    }
+  }, [client]);
+
   return (
     <AuthContext.Provider value={{
       client,
@@ -122,6 +177,10 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
       logout,
       can,
       refreshUser,
+      verifyEmail,
+      resendVerification,
+      requestPasswordReset,
+      resetPassword,
     }}>
       {children}
     </AuthContext.Provider>

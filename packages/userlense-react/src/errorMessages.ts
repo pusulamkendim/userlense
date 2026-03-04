@@ -7,6 +7,10 @@ const errorMessages: Record<string, string> = {
   SESSION_EXPIRED: "Your session has expired, please log in again",
   PERMISSION_DENIED: "You do not have permission for this action",
   UNAUTHORIZED: "You are not authorized",
+  EMAIL_NOT_VERIFIED: "Please verify your email address before signing in.",
+  INVALID_TOKEN: "This link is invalid or has already been used.",
+  TOKEN_EXPIRED: "This link has expired. Please request a new one.",
+  TOKEN_REUSE_DETECTED: "A security issue was detected with your session. Please log in again.",
   UNKNOWN: "An unexpected error occurred",
 };
 

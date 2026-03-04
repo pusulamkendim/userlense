@@ -156,13 +156,104 @@ describe("UserlenseClient", () => {
 
   // --- register ---
 
-  it("register() başarılı — User döner ve 'login' event emit edilir", async () => {
-    const user = makeUser({ email: "new@example.com" });
-    mockRequest.mockResolvedValue(makeAuthResponse(user));
+  it("register() void döner ve 'registration_pending_verification' event emit eder", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
     const handler = vi.fn();
-    client.on("login", handler);
+    client.on("registration_pending_verification", handler);
     const result = await client.register("new@example.com", "pass");
-    expect(result.email).toBe("new@example.com");
+    expect(result).toBeUndefined();
     expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("register() sonrası isAuthenticated false kalır", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    await client.register("new@example.com", "pass");
+    expect(client.getState().isAuthenticated).toBe(false);
+  });
+
+  // --- verifyEmail ---
+
+  it("verifyEmail() doğru endpoint'i çağırır", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    await client.verifyEmail("plain-token-here");
+    expect(mockRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: "POST",
+        path: expect.stringContaining("/verify-email"),
+        body: { token: "plain-token-here" },
+        skipAuth: true,
+      })
+    );
+  });
+
+  it("verifyEmail() 'email_verified' event emit eder", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    const handler = vi.fn();
+    client.on("email_verified", handler);
+    await client.verifyEmail("tok");
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  // --- resendVerification ---
+
+  it("resendVerification() void döner", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    const result = await client.resendVerification("any@example.com");
+    expect(result).toBeUndefined();
+  });
+
+  it("resendVerification() doğru endpoint'i çağırır", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    await client.resendVerification("user@example.com");
+    expect(mockRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: "POST",
+        path: expect.stringContaining("/resend-verification"),
+        skipAuth: true,
+      })
+    );
+  });
+
+  // --- requestPasswordReset ---
+
+  it("requestPasswordReset() void döner", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    const result = await client.requestPasswordReset("user@example.com");
+    expect(result).toBeUndefined();
+  });
+
+  it("requestPasswordReset() doğru endpoint'i çağırır", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    await client.requestPasswordReset("user@example.com");
+    expect(mockRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: "POST",
+        path: expect.stringContaining("/request-password-reset"),
+        skipAuth: true,
+      })
+    );
+  });
+
+  // --- resetPassword ---
+
+  it("resetPassword() 'password_reset_complete' event emit eder", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    const handler = vi.fn();
+    client.on("password_reset_complete", handler);
+    await client.resetPassword("reset-token", "NewPass123");
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("resetPassword() doğru body ile endpoint çağırır", async () => {
+    mockRequest.mockResolvedValue({ ok: true });
+    await client.resetPassword("reset-token", "NewPass123");
+    expect(mockRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: "POST",
+        path: expect.stringContaining("/reset-password"),
+        body: { token: "reset-token", new_password: "NewPass123" },
+        skipAuth: true,
+      })
+    );
   });
 });

@@ -84,6 +84,12 @@ export const Icon = {
       <polyline points="6,3 11,8 6,13" />
     </svg>
   ),
+  Mail: () => (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="1.5" y="3.5" width="13" height="9" rx="1" />
+      <polyline points="1.5,3.5 8,9 14.5,3.5" />
+    </svg>
+  ),
   TrendUp: () => (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
       <polyline points="1,12 5,7 8,10 14,3" /><polyline points="10,3 14,3 14,7" />

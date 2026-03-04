@@ -12,6 +12,10 @@ export interface AuthContextValue {
   logout: () => Promise<void>;
   can: (permission: string) => boolean;
   refreshUser: () => Promise<void>;
+  verifyEmail: (token: string) => Promise<void>;
+  resendVerification: (email: string) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

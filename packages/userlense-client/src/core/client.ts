@@ -69,14 +69,52 @@ export class UserlenseClient {
     );
   }
 
-  async register(email: string, password: string): Promise<User> {
-    const data = await this.http.request<BackendAuthResponse>({
+  async register(email: string, password: string): Promise<void> {
+    await this.http.request<unknown>({
       method: "POST",
       path: `${this.authPath}/register`,
       body: { email, password },
       skipAuth: true,
     });
-    return this.handleAuthResponse(data);
+    this.eventEmitter.emit("registration_pending_verification");
+  }
+
+  async verifyEmail(token: string): Promise<void> {
+    await this.http.request<unknown>({
+      method: "POST",
+      path: `${this.authPath}/verify-email`,
+      body: { token },
+      skipAuth: true,
+    });
+    this.eventEmitter.emit("email_verified");
+  }
+
+  async resendVerification(email: string): Promise<void> {
+    await this.http.request<unknown>({
+      method: "POST",
+      path: `${this.authPath}/resend-verification`,
+      body: { email },
+      skipAuth: true,
+    });
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    await this.http.request<unknown>({
+      method: "POST",
+      path: `${this.authPath}/request-password-reset`,
+      body: { email },
+      skipAuth: true,
+    });
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await this.http.request<unknown>({
+      method: "POST",
+      path: `${this.authPath}/reset-password`,
+      body: { token, new_password: newPassword },
+      skipAuth: true,
+    });
+    this.eventEmitter.emit("password_reset_complete");
   }
 
   async login(email: string, password: string): Promise<User> {

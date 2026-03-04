@@ -1,10 +1,13 @@
 "use client";
 
+import { Suspense } from "react";
 import { LoginPage } from "@userlense/ui";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function Login() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const registered = searchParams.get("registered") === "true";
 
   return (
     <LoginPage
@@ -17,6 +20,24 @@ export default function Login() {
       onSocialLogin={(provider) => {
         router.push(`/api/auth/${provider}`);
       }}
+      notice={
+        registered
+          ? {
+              type: "info",
+              title: "Check your inbox",
+              description:
+                "We sent a verification link to your email. Click the link to activate your account before signing in.",
+            }
+          : undefined
+      }
     />
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={<div className="auth-page"><div className="auth-card" /></div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

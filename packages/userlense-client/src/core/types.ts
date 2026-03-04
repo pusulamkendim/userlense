@@ -44,7 +44,10 @@ export type AuthEvent =
   | "token_refresh_failed"
   | "permission_denied"
   | "session_expired"
-  | "limit_exceeded";
+  | "limit_exceeded"
+  | "registration_pending_verification"
+  | "email_verified"
+  | "password_reset_complete";
 
 export interface AuthEventPayload {
   reason?: string;

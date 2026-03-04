@@ -8,7 +8,7 @@ export default function Register() {
 
   return (
     <RegisterPage
-      onSuccess={() => router.push("/dashboard")}
+      onSuccess={() => router.push("/login?registered=true")}
       onNavigateLogin={() => router.push("/login")}
       showNameFields
       // TODO: Update these URLs to your actual pages

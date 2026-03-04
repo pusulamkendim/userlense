@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useAuth, getErrorMessage } from "@userlense/react";
 import { Icon } from "../../icons";
@@ -30,8 +30,8 @@ const strings = {
   githubBtn: "Sign up with GitHub",
   hasAccount: "Already have an account?",
   loginLink: "Sign in",
-  successTitle: "Account created!",
-  successMsg: "Welcome! Redirecting to your dashboard.",
+  successTitle: "Check your inbox",
+  successMsg: "We sent a verification link to your email address.",
   oauthMsg: "Starting OAuth flow...",
   errFirstName: "First name is required.",
   errLastName: "Last name is required.",
@@ -102,7 +102,7 @@ export function RegisterPage({
   privacyUrl,
 }: RegisterPageProps) {
   const { addToast } = useToast();
-  const { register, error, isAuthenticated } = useAuth();
+  const { register, error } = useAuth();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -116,12 +116,6 @@ export function RegisterPage({
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      addToast({ type: "success", title: strings.successTitle, message: strings.successMsg });
-      onSuccess?.();
-    }
-  }, [isAuthenticated]);
 
   const confirmMatch =
     form.confirmPassword.length > 0 && form.password === form.confirmPassword;
@@ -148,9 +142,17 @@ export function RegisterPage({
     setErrors(e);
     if (Object.keys(e).length > 0) return;
     setLoading(true);
-    // TODO: pass firstName + lastName when backend register supports name fields
-    await register(form.email, form.password);
-    setLoading(false);
+    try {
+      // TODO: pass firstName + lastName when backend register supports name fields
+      await register(form.email, form.password);
+      // register() now returns void — no session issued; verification email sent
+      addToast({ type: "success", title: strings.successTitle, message: strings.successMsg });
+      onSuccess?.();
+    } catch {
+      // error already set in AuthProvider state — Alert will render it
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSocialLogin = (provider: "google" | "github") => {

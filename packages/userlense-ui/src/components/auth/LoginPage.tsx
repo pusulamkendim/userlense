@@ -28,6 +28,12 @@ const strings = {
   errPassword: "Password is required.",
 };
 
+export interface LoginPageNotice {
+  type: "info" | "success" | "warning" | "error";
+  title: string;
+  description: string;
+}
+
 export interface LoginPageProps {
   /** Called after successful authentication */
   onSuccess?: () => void;
@@ -47,6 +53,8 @@ export interface LoginPageProps {
   title?: string;
   /** Page subheading. Default: "Sign in to your account" */
   subtitle?: string;
+  /** Optional informational alert shown above the form (e.g. after registration) */
+  notice?: LoginPageNotice;
 }
 
 interface FormErrors {
@@ -74,6 +82,7 @@ export function LoginPage({
   logo,
   title = strings.heading,
   subtitle = strings.subheading,
+  notice,
 }: LoginPageProps) {
   const { addToast } = useToast();
   const { login, error, isAuthenticated } = useAuth();
@@ -135,6 +144,10 @@ export function LoginPage({
         )}
         <h1 className="auth-heading">{title}</h1>
         <p className="auth-subheading">{subtitle}</p>
+
+        {notice !== undefined && (
+          <Alert type={notice.type} title={notice.title} description={notice.description} />
+        )}
 
         {error !== null && (
           <Alert

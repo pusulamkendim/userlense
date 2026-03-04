@@ -95,10 +95,24 @@ export class HttpWrapper {
       const raw: unknown = await response.json().catch(() => null);
       const errorData: Record<string, unknown> =
         typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+      // Support both our envelope format { error: { message } } and FastAPI's { detail }
+      const errObj =
+        typeof errorData["error"] === "object" && errorData["error"] !== null
+          ? (errorData["error"] as Record<string, unknown>)
+          : {};
       const message =
-        typeof errorData["message"] === "string"
+        typeof errObj["message"] === "string"
+          ? errObj["message"]
+          : typeof errorData["message"] === "string"
           ? errorData["message"]
+          : typeof errorData["detail"] === "string"
+          ? errorData["detail"]
           : `HTTP ${response.status}`;
+      const code =
+        typeof errObj["code"] === "string" ? errObj["code"] : undefined;
+      if (code !== undefined) {
+        throw new AuthError(message, code, errorData);
+      }
       throw new NetworkError(message, errorData);
     }
 
