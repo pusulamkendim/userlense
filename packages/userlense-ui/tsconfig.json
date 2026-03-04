@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "outDir": "dist",
+    "rootDir": ".",
+    "paths": {
+      "@userlense/react": ["./node_modules/@userlense/react"],
+      "@userlense/client": ["./node_modules/@userlense/client"]
+    }
+  },
+  "include": ["src"]
+}

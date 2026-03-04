@@ -1,0 +1,19 @@
+{
+  "name": "userlense",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "dev": "pnpm -r dev",
+    "version:patch": "node scripts/bump.mjs patch",
+    "version:minor": "node scripts/bump.mjs minor",
+    "version:major": "node scripts/bump.mjs major"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}
