@@ -65,6 +65,10 @@ function makeMockClient(overrides: {
     }),
     getState: vi.fn().mockReturnValue({ isAuthenticated: false, user: null, isLoading: false }),
     destroy: vi.fn(),
+    getOAuthUrl: vi.fn().mockReturnValue("https://accounts.google.com/o/oauth2/v2/auth?mock=true"),
+    exchangeOAuthCode: vi.fn().mockImplementation(async () => {
+      for (const h of eventListeners.get("login") ?? []) h();
+    }),
   } as unknown as UserlenseClient;
 }
 

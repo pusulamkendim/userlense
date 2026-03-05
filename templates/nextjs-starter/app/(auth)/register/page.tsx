@@ -2,6 +2,7 @@
 
 import { RegisterPage } from "@userlense/ui";
 import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/userlense";
 
 export default function Register() {
   const router = useRouter();
@@ -17,7 +18,10 @@ export default function Register() {
       showSocial
       socialProviders={["google", "github"]}
       onSocialLogin={(provider) => {
-        router.push(`/api/auth/${provider}`);
+        window.location.href = authClient.getOAuthUrl(
+          provider,
+          `${window.location.origin}/auth/callback`,
+        );
       }}
     />
   );

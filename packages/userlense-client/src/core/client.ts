@@ -6,6 +6,7 @@ import type {
   AuthState,
   AuthTokens,
   AuthEventPayload,
+  OAuthProvider,
   User,
   UserlenseConfig,
 } from "./types";
@@ -115,6 +116,30 @@ export class UserlenseClient {
       skipAuth: true,
     });
     this.eventEmitter.emit("password_reset_complete");
+  }
+
+  getOAuthUrl(provider: OAuthProvider, redirectUri: string): string {
+    this.eventEmitter.emit("oauth_login_started", { provider });
+    return `${this.http.baseUrl}${this.authPath}/oauth/${provider}/authorize?redirect_uri=${encodeURIComponent(redirectUri)}`;
+  }
+
+  async exchangeOAuthCode(code: string): Promise<User> {
+    try {
+      const data = await this.http.request<BackendAuthResponse>({
+        method: "POST",
+        path: `${this.authPath}/oauth/exchange`,
+        body: { code },
+        skipAuth: true,
+      });
+      const user = this.handleAuthResponse(data);
+      this.eventEmitter.emit("oauth_login_completed");
+      return user;
+    } catch (err) {
+      this.eventEmitter.emit("oauth_login_failed", {
+        reason: err instanceof Error ? err.message : String(err),
+      });
+      throw err;
+    }
   }
 
   async login(email: string, password: string): Promise<User> {

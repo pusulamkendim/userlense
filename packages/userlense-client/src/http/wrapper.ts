@@ -15,12 +15,16 @@ export interface RequestOptions {
 }
 
 export class HttpWrapper {
+  readonly baseUrl: string;
+
   constructor(
-    private readonly baseUrl: string,
+    baseUrl: string,
     private readonly getToken: () => string | null,
     private readonly ensureToken: () => Promise<void>,
     private readonly emitter: EventEmitter,
-  ) {}
+  ) {
+    this.baseUrl = baseUrl;
+  }
 
   async request<T>(options: RequestOptions): Promise<T> {
     return this.doRequest<T>(options, false);

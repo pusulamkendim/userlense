@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useAuth, getErrorMessage } from "@userlense/react";
+import type { OAuthProvider } from "@userlense/client";
 import { Icon } from "../../icons";
 import { useToast } from "../Toast/useToast";
 import { Alert } from "../shared/Alert";
@@ -50,11 +51,11 @@ export interface RegisterPageProps {
   /** Navigate to the login page */
   onNavigateLogin?: () => void;
   /** Called when a social provider button is clicked */
-  onSocialLogin?: (provider: "google" | "github") => void;
+  onSocialLogin?: (provider: OAuthProvider) => void;
   /** Show or hide the social login buttons. Default: true */
   showSocial?: boolean;
   /** Which social providers to display. Default: ["google", "github"] */
-  socialProviders?: ("google" | "github")[];
+  socialProviders?: OAuthProvider[];
   /** Custom logo area. Default: Userlense icon + name */
   logo?: ReactNode;
   /** Page heading. Default: "Create an account" */
@@ -78,12 +79,12 @@ interface FormErrors {
   agree?: string;
 }
 
-const providerIcons: Record<"google" | "github", ReactNode> = {
+const providerIcons: Record<string, ReactNode> = {
   google: <Icon.Google />,
   github: <Icon.GitHub />,
 };
 
-const providerLabels: Record<"google" | "github", string> = {
+const providerLabels: Record<string, string> = {
   google: strings.googleBtn,
   github: strings.githubBtn,
 };
@@ -155,11 +156,11 @@ export function RegisterPage({
     }
   };
 
-  const handleSocialLogin = (provider: "google" | "github") => {
+  const handleSocialLogin = (provider: OAuthProvider) => {
     if (onSocialLogin !== undefined) {
       onSocialLogin(provider);
     } else {
-      addToast({ type: "info", title: provider === "google" ? "Google" : "GitHub", message: strings.oauthMsg });
+      addToast({ type: "info", title: providerLabels[provider] ?? provider, message: strings.oauthMsg });
     }
   };
 
@@ -348,7 +349,7 @@ export function RegisterPage({
                   className="btn btn-secondary btn-full btn-social"
                   onClick={() => handleSocialLogin(provider)}
                 >
-                  {providerIcons[provider]} {providerLabels[provider]}
+                  {providerIcons[provider]} {providerLabels[provider] ?? `Sign up with ${provider}`}
                 </button>
               ))}
             </div>

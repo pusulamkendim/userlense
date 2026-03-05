@@ -3,6 +3,7 @@
 import { Suspense } from "react";
 import { LoginPage } from "@userlense/ui";
 import { useRouter, useSearchParams } from "next/navigation";
+import { authClient } from "@/lib/userlense";
 
 function LoginContent() {
   const router = useRouter();
@@ -16,9 +17,11 @@ function LoginContent() {
       onForgotPassword={() => router.push("/forgot-password")}
       showSocial
       socialProviders={["google", "github"]}
-      // TODO: Wire up to your OAuth provider (e.g. NextAuth, Auth.js)
       onSocialLogin={(provider) => {
-        router.push(`/api/auth/${provider}`);
+        window.location.href = authClient.getOAuthUrl(
+          provider,
+          `${window.location.origin}/auth/callback`,
+        );
       }}
       notice={
         registered

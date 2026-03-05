@@ -7,6 +7,7 @@ export type {
   AuthEvent,
   AuthEventPayload,
   AuthEventHandler,
+  OAuthProvider,
 } from "./core/types";
 export {
   AuthError,

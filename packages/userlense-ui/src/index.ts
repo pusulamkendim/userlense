@@ -32,6 +32,8 @@ export { ForgotPasswordPage } from "./components/auth/ForgotPasswordPage";
 export type { ForgotPasswordPageProps } from "./components/auth/ForgotPasswordPage";
 export { ResetPasswordPage } from "./components/auth/ResetPasswordPage";
 export type { ResetPasswordPageProps } from "./components/auth/ResetPasswordPage";
+export { OAuthCallbackPage } from "./components/auth/OAuthCallbackPage";
+export type { OAuthCallbackPageProps } from "./components/auth/OAuthCallbackPage";
 
 // Dashboard
 export { DashboardLayout } from "./components/dashboard/DashboardLayout";

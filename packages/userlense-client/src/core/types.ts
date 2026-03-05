@@ -6,6 +6,9 @@ export type ApiUserResponse = components["schemas"]["UserResponse"];
 export type ApiAuthResponse = components["schemas"]["AuthResponse"];
 export type ApiTokenResponse = components["schemas"]["TokenResponse"];
 
+// OAuth
+export type OAuthProvider = "google" | "github" | (string & {});
+
 // Config
 export interface UserlenseConfig {
   baseUrl: string;
@@ -47,7 +50,10 @@ export type AuthEvent =
   | "limit_exceeded"
   | "registration_pending_verification"
   | "email_verified"
-  | "password_reset_complete";
+  | "password_reset_complete"
+  | "oauth_login_started"
+  | "oauth_login_completed"
+  | "oauth_login_failed";
 
 export interface AuthEventPayload {
   reason?: string;
@@ -55,6 +61,7 @@ export interface AuthEventPayload {
   reset_at?: string;
   path?: string;
   method?: string;
+  provider?: string;
 }
 
 export type AuthEventHandler = (payload?: AuthEventPayload) => void;

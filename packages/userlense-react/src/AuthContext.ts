@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { User, AuthError, UserlenseClient } from "@userlense/client";
+import type { User, AuthError, UserlenseClient, OAuthProvider } from "@userlense/client";
 
 export interface AuthContextValue {
   client: UserlenseClient;
@@ -16,6 +16,8 @@ export interface AuthContextValue {
   resendVerification: (email: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   resetPassword: (token: string, newPassword: string) => Promise<void>;
+  getOAuthUrl: (provider: OAuthProvider, redirectUri: string) => string;
+  exchangeOAuthCode: (code: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

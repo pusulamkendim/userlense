@@ -3,6 +3,7 @@ dist/
 .turbo/
 *.tsbuildinfo
 coverage/
+.next/
 .env
 .env.local
 .DS_Store

@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useCallback } from "react";
 import type { ReactNode } from "react";
-import type { UserlenseClient, User } from "@userlense/client";
+import type { UserlenseClient, User, OAuthProvider } from "@userlense/client";
 import { AuthError } from "@userlense/client";
 import { AuthContext } from "./AuthContext";
 
@@ -165,6 +165,25 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
     }
   }, [client]);
 
+  const getOAuthUrl = useCallback(
+    (provider: OAuthProvider, redirectUri: string): string =>
+      client.getOAuthUrl(provider, redirectUri),
+    [client],
+  );
+
+  const exchangeOAuthCode = useCallback(async (code: string): Promise<void> => {
+    setState((prev) => ({ ...prev, error: null }));
+    try {
+      await client.exchangeOAuthCode(code);
+    } catch (err) {
+      setState((prev) => ({
+        ...prev,
+        error: err instanceof AuthError ? err : new AuthError(String(err), "UNKNOWN"),
+      }));
+      throw err;
+    }
+  }, [client]);
+
   return (
     <AuthContext.Provider value={{
       client,
@@ -181,6 +200,8 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
       resendVerification,
       requestPasswordReset,
       resetPassword,
+      getOAuthUrl,
+      exchangeOAuthCode,
     }}>
       {children}
     </AuthContext.Provider>
